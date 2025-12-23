@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abby Gao | International Regulatory Affairs Specialist</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Plotly.js -->
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        clash: {
+                            bg: '#fbfbfe',       /* Almost White */
+                            primary: '#064e3b',  /* Deep Forest Green */
+                            secondary: '#f97316',/* Vibrant Orange */
+                            accent: '#8b5cf6',   /* Electric Purple */
+                            dark: '#18181b',     /* Zinc 900 */
+                            surface: '#ffffff'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Space Grotesk"', '"Noto Sans SC"', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'hard': '4px 4px 0px 0px rgba(6, 78, 59, 1)',
+                        'hard-hover': '6px 6px 0px 0px rgba(249, 115, 22, 1)',
+                    },
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 120px; /* Offset for fixed header */
+        }
+
+        body {
+            background-color: #f8fafc;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: #18181b;
+        }
+        
+        /* Section Animation Classes */
+        section {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Clash Style Cards */
+        .clash-card {
+            background: white;
+            border: 2px solid #18181b;
+            border-radius: 16px;
+            box-shadow: 4px 4px 0px 0px #18181b;
+            transition: all 0.2s ease;
+        }
+        .clash-card:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px 0px #f97316;
+            border-color: #f97316;
+        }
+
+        /* Nav Links */
+        .nav-link {
+            position: relative;
+            font-weight: 600;
+            color: #52525b;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .nav-link:hover {
+            color: #f97316;
+        }
+        .nav-link.active {
+            color: #064e3b;
+            font-weight: 800;
+        }
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: #f97316;
+        }
+
+        /* Timeline */
+        .timeline-item.active {
+            border-left: 4px solid #f97316;
+            background: #fff7ed;
+        }
+        
+        /* Custom Scrollbar */
+        .custom-scroll::-webkit-scrollbar { width: 8px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scroll::-webkit-scrollbar-thumb { background-color: #064e3b; border-radius: 4px; border: 2px solid #f1f5f9; }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            min-height: 400px;
+        }
+    </style>
+</head>
+<body class="selection:bg-clash-secondary selection:text-white">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 bg-white/90 backdrop-blur-md border-b-2 border-clash-dark transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex items-center gap-3 cursor-pointer group" onclick="window.scrollTo(0,0)">
+                    <div class="w-12 h-12 bg-clash-primary text-white rounded-xl flex items-center justify-center font-bold text-2xl border-2 border-clash-dark group-hover:bg-clash-secondary transition-colors">A</div>
+                    <div class="leading-tight">
+                        <span class="block text-xl font-black text-clash-dark tracking-tight">Abby Gao</span>
+                        <span class="block text-xs font-bold text-clash-secondary uppercase tracking-widest" data-i18n="role_title">International RA Specialist</span>
+                    </div>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#overview" class="nav-link text-sm py-2" data-target="overview" data-i18n="nav_overview">概览</a>
+                    <a href="#projects" class="nav-link text-sm py-2" data-target="projects" data-i18n="nav_projects">全球项目</a>
+                    <a href="#experience" class="nav-link text-sm py-2" data-target="experience" data-i18n="nav_exp">职业轨迹</a>
+                    <a href="#skills" class="nav-link text-sm py-2" data-target="skills" data-i18n="nav_skills">能力矩阵</a>
+                    <a href="#life" class="nav-link text-sm py-2 flex items-center gap-1" data-target="life">
+                        <i class="ph-fill ph-heart text-clash-secondary"></i> <span data-i18n="nav_life">生活</span>
+                    </a>
+                </div>
+
+                <!-- Right Actions -->
+                <div class="flex items-center gap-4">
+                    <button onclick="app.toggleLang()" class="flex items-center gap-1 text-sm font-bold bg-gray-100 border-2 border-gray-300 hover:border-clash-secondary px-4 py-1.5 rounded-full transition-colors">
+                        <i class="ph-bold ph-translate"></i>
+                        <span id="lang-label">EN</span>
+                    </button>
+                    
+                    <a href="#contact" class="hidden sm:flex bg-clash-dark hover:bg-clash-secondary text-white border-2 border-transparent px-6 py-2 rounded-full text-sm font-bold transition-all flex items-center gap-2 shadow-hard hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]">
+                        <i class="ph-bold ph-paper-plane-tilt"></i> <span data-i18n="nav_contact">联系我</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-10 pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-screen space-y-32">
+
+        <!-- 1. OVERVIEW -->
+        <section id="overview" class="scroll-mt-32">
+            <!-- Top Hero Row -->
+            <div class="grid lg:grid-cols-12 gap-8">
+                <!-- Hero Text -->
+                <div class="lg:col-span-7 flex flex-col justify-center space-y-6">
+                    <div class="inline-flex items-center gap-2 self-start px-4 py-2 rounded-lg bg-emerald-100 text-clash-primary border-2 border-clash-primary font-bold text-xs uppercase tracking-wider">
+                        <span class="w-3 h-3 rounded-full bg-clash-secondary animate-ping"></span> <span data-i18n="status">Open to Opportunities</span>
+                    </div>
+                    <h1 class="text-6xl font-black text-clash-dark leading-[1.1]">
+                        <span data-i18n="hero_title_1">Global Vision.</span> <br>
+                        <span class="text-clash-primary" data-i18n="hero_title_2">Strategic Compliance.</span>
+                    </h1>
+                    <p class="text-xl text-slate-600 font-medium max-w-2xl leading-relaxed border-l-4 border-clash-secondary pl-6" data-i18n="hero_desc">
+                        三年实战经验，精通 CTD/eCTD。我不仅是注册专员，更是您产品出海的战略向导。在复杂的 FDA/EMA/NMPA 法规丛林中，为您寻找最优路径。
+                    </p>
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <span class="px-3 py-1 bg-white border-2 border-slate-200 rounded-md font-bold text-slate-500 text-sm">#CTD/eCTD Master</span>
+                        <span class="px-3 py-1 bg-white border-2 border-slate-200 rounded-md font-bold text-slate-500 text-sm">#Global Strategy</span>
+                        <span class="px-3 py-1 bg-white border-2 border-slate-200 rounded-md font-bold text-slate-500 text-sm">#Cross-Cultural Comm</span>
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+                    <div class="clash-card p-6 bg-clash-primary text-white border-clash-primary">
+                        <i class="ph-fill ph-globe-hemisphere-east text-4xl mb-2 text-emerald-300"></i>
+                        <h3 class="text-4xl font-black">5+</h3>
+                        <p class="text-sm font-bold opacity-80 uppercase" data-i18n="stat_1_label">Market Coverage</p>
+                    </div>
+                    <div class="clash-card p-6 bg-clash-secondary text-white border-clash-secondary">
+                        <i class="ph-fill ph-files text-4xl mb-2 text-orange-200"></i>
+                        <h3 class="text-4xl font-black">100%</h3>
+                        <p class="text-sm font-bold opacity-80 uppercase" data-i18n="stat_2_label">Compliance Rate</p>
+                    </div>
+                    <div class="clash-card col-span-2 p-6 flex items-center justify-between">
+                        <div>
+                            <h3 class="text-2xl font-black text-clash-dark">Pro</h3>
+                            <p class="text-sm font-bold text-slate-500 uppercase" data-i18n="stat_3_desc">Bilingual Communication</p>
+                        </div>
+                        <div class="w-12 h-12 bg-clash-accent rounded-full flex items-center justify-center text-white text-2xl font-bold">EN</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Core Competencies -->
+            <div class="pt-8 border-t-2 border-slate-200 mt-8">
+                <h2 class="text-2xl font-black text-clash-dark mb-6 flex items-center gap-2">
+                    <i class="ph-fill ph-star text-clash-secondary"></i> <span data-i18n="core_comp_title">核心竞争力</span>
+                </h2>
+                <div class="grid md:grid-cols-4 gap-6">
+                    <div class="clash-card p-5 hover:bg-emerald-50">
+                        <i class="ph-fill ph-strategy text-3xl text-clash-primary mb-3"></i>
+                        <h3 class="font-bold text-lg mb-2" data-i18n="comp_1_title">注册策略</h3>
+                        <p class="text-sm text-slate-600 leading-snug" data-i18n="comp_1_desc">平衡时间与成本，制定最优注册路径。</p>
+                    </div>
+                    <div class="clash-card p-5 hover:bg-orange-50">
+                        <i class="ph-fill ph-file-doc text-3xl text-clash-secondary mb-3"></i>
+                        <h3 class="font-bold text-lg mb-2" data-i18n="comp_2_title">文书编制</h3>
+                        <p class="text-sm text-slate-600 leading-snug" data-i18n="comp_2_desc">精通 CTD/eCTD 模块编译与缺陷回复。</p>
+                    </div>
+                    <div class="clash-card p-5 hover:bg-violet-50">
+                        <i class="ph-fill ph-chats-circle text-3xl text-clash-accent mb-3"></i>
+                        <h3 class="font-bold text-lg mb-2" data-i18n="comp_3_title">沟通协作</h3>
+                        <p class="text-sm text-slate-600 leading-snug" data-i18n="comp_3_desc">雅思背景，高效协调跨国团队与官方。</p>
+                    </div>
+                    <div class="clash-card p-5 hover:bg-blue-50">
+                        <i class="ph-fill ph-shield-check text-3xl text-blue-600 mb-3"></i>
+                        <h3 class="font-bold text-lg mb-2" data-i18n="comp_4_title">合规风控</h3>
+                        <p class="text-sm text-slate-600 leading-snug" data-i18n="comp_4_desc">识别监管变更风险，确保全生命周期合规。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. PROJECTS -->
+        <section id="projects" class="scroll-mt-32">
+            <div class="flex flex-col md:flex-row justify-between items-end pb-4 border-b-2 border-clash-dark">
+                <div>
+                    <h2 class="text-4xl font-black text-clash-dark" data-i18n="proj_title">全球注册足迹</h2>
+                    <p class="text-slate-600 mt-2 font-medium" data-i18n="proj_subtitle">数据交互：点击下方图表，查看基于真实简历的详细项目成果。</p>
+                </div>
+            </div>
+            
+            <div class="grid lg:grid-cols-12 gap-8 h-[600px] mt-8">
+                <div class="lg:col-span-8 clash-card p-4 bg-white flex items-center justify-center">
+                    <div id="projectSunburst" class="w-full h-full"></div>
+                </div>
+                
+                <div class="lg:col-span-4 clash-card p-0 flex flex-col h-full bg-slate-50 overflow-hidden">
+                    <div class="bg-clash-dark text-white p-4 flex items-center gap-3">
+                        <i class="ph-fill ph-info text-clash-secondary text-xl"></i>
+                        <h3 class="font-bold text-lg" data-i18n="proj_detail_title">项目详情 Project Details</h3>
+                    </div>
+                    <div id="projectDetailPanel" class="flex-grow p-6 overflow-y-auto custom-scroll">
+                        <div class="h-full flex flex-col items-center justify-center text-center text-slate-400 space-y-4">
+                            <i class="ph-duotone ph-hand-tap text-6xl text-clash-secondary animate-bounce"></i>
+                            <p class="font-bold text-slate-500" data-i18n="proj_instruction">点击左侧图表区域<br>查看详细注册成果</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. EXPERIENCE -->
+        <section id="experience" class="scroll-mt-32">
+            <div class="pb-4 border-b-2 border-clash-dark">
+                <h2 class="text-4xl font-black text-clash-dark" data-i18n="exp_title">职业发展轨迹</h2>
+                <p class="text-slate-600 mt-2 font-medium" data-i18n="exp_subtitle">点击左侧岗位，右侧展开详细职责（100% 还原简历）。</p>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-8 items-start mt-8">
+                <!-- Left List -->
+                <div class="lg:col-span-4 space-y-4 sticky top-32">
+                    <div onclick="app.showExp('yangzijiang')" id="node-yangzijiang" class="timeline-item clash-card p-5 cursor-pointer hover:bg-emerald-50 transition-colors active border-l-4 border-clash-primary">
+                        <span class="text-xs font-black text-clash-primary uppercase tracking-wide">2023.11 - Present</span>
+                        <h3 class="font-black text-xl text-clash-dark mt-1" data-i18n="exp_yz_role">国际注册专员</h3>
+                        <p class="text-sm font-bold text-slate-500" data-i18n="exp_yz_comp">扬子江药业集团</p>
+                    </div>
+
+                    <div onclick="app.showExp('lianhuan')" id="node-lianhuan" class="timeline-item clash-card p-5 cursor-pointer hover:bg-orange-50 transition-colors border-l-4 border-transparent">
+                        <span class="text-xs font-black text-clash-secondary uppercase tracking-wide">2022.09 - 2023.07</span>
+                        <h3 class="font-black text-xl text-clash-dark mt-1" data-i18n="exp_lh_role">进出口部 注册员</h3>
+                        <p class="text-sm font-bold text-slate-500" data-i18n="exp_lh_comp">江苏联环药业</p>
+                    </div>
+
+                    <div onclick="app.showExp('neworiental')" id="node-neworiental" class="timeline-item clash-card p-5 cursor-pointer hover:bg-violet-50 transition-colors border-l-4 border-transparent">
+                        <span class="text-xs font-black text-clash-accent uppercase tracking-wide">2021.05 - 2022.02</span>
+                        <h3 class="font-black text-xl text-clash-dark mt-1" data-i18n="exp_no_role">雅思写作老师</h3>
+                        <p class="text-sm font-bold text-slate-500" data-i18n="exp_no_comp">新东方培训中心</p>
+                    </div>
+                </div>
+
+                <!-- Right Content -->
+                <div class="lg:col-span-8">
+                    <div id="expContent" class="clash-card p-8 min-h-[500px] bg-white relative">
+                        <!-- Content Injected Here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. SKILLS & EDUCATION -->
+        <section id="skills" class="scroll-mt-32">
+            <h2 class="text-4xl font-black text-clash-dark pb-4 border-b-2 border-clash-dark" data-i18n="skills_title">教育背景与能力矩阵</h2>
+
+            <div class="grid lg:grid-cols-12 gap-8 mt-8">
+                <!-- Education (Left) -->
+                <div class="lg:col-span-5 clash-card p-8 h-full bg-slate-50">
+                    <h3 class="text-2xl font-black text-clash-dark mb-8 flex items-center gap-3">
+                        <span class="w-10 h-10 bg-clash-accent text-white rounded-lg flex items-center justify-center"><i class="ph-bold ph-graduation-cap"></i></span>
+                        <span data-i18n="edu_title">教育背景</span>
+                    </h3>
+                    
+                    <div class="space-y-10 relative pl-4">
+                        <div class="absolute left-[19px] top-2 bottom-2 w-1 bg-slate-200"></div>
+
+                        <div class="relative pl-12">
+                            <div class="absolute left-0 top-1 w-10 h-10 bg-clash-primary text-white rounded-full flex items-center justify-center font-bold border-4 border-slate-50 z-10 text-lg">1</div>
+                            <h4 class="text-xl font-bold text-clash-dark" data-i18n="edu_yz_school">扬州大学</h4>
+                            <p class="text-clash-primary font-bold text-lg" data-i18n="edu_yz_major">本科 | 药学</p>
+                            <p class="text-sm text-slate-500 mt-1 font-mono">2026.02 - 2028.06</p>
+                            <span class="inline-block mt-2 px-3 py-1 bg-emerald-100 text-clash-primary text-xs rounded border border-emerald-200 font-bold uppercase" data-i18n="edu_yz_highlight">持续深造计划</span>
+                        </div>
+
+                        <div class="relative pl-12">
+                            <div class="absolute left-0 top-1 w-10 h-10 bg-clash-secondary text-white rounded-full flex items-center justify-center font-bold border-4 border-slate-50 z-10 text-lg">2</div>
+                            <h4 class="text-xl font-bold text-clash-dark" data-i18n="edu_uq_school">澳洲昆士兰大学 (UQ)</h4>
+                            <p class="text-clash-secondary font-bold text-lg" data-i18n="edu_uq_major">硕士 | 国际商务</p>
+                            <p class="text-sm text-slate-500 mt-1 font-mono">2018.08 - 2020.12</p>
+                            <span class="inline-block mt-2 px-3 py-1 bg-orange-100 text-clash-secondary text-xs rounded border border-orange-200 font-bold uppercase" data-i18n="edu_uq_highlight">海外留学背景</span>
+                        </div>
+
+                        <div class="relative pl-12">
+                            <div class="absolute left-0 top-1 w-10 h-10 bg-slate-400 text-white rounded-full flex items-center justify-center font-bold border-4 border-slate-50 z-10 text-lg">3</div>
+                            <h4 class="text-xl font-bold text-clash-dark" data-i18n="edu_tf_school">天津外国语大学</h4>
+                            <p class="text-slate-600 font-bold text-lg" data-i18n="edu_tf_major">本科 | 市场营销</p>
+                            <p class="text-sm text-slate-500 mt-1 font-mono">2014.09 - 2018.06</p>
+                            <span class="inline-block mt-2 px-3 py-1 bg-slate-200 text-slate-600 text-xs rounded border border-slate-300 font-bold uppercase" data-i18n="edu_tf_highlight">语言与商业思维</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Radar (Right) -->
+                <div class="lg:col-span-7 clash-card p-8 h-full bg-white flex flex-col">
+                    <h3 class="text-2xl font-black text-clash-dark mb-6 flex items-center gap-3">
+                        <span class="w-10 h-10 bg-clash-primary text-white rounded-lg flex items-center justify-center"><i class="ph-bold ph-chart-polar"></i></span>
+                        <span data-i18n="radar_title">核心技能量化</span>
+                    </h3>
+                    <div class="chart-container flex-grow">
+                        <canvas id="skillsRadar"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. LIFE -->
+        <section id="life" class="scroll-mt-32">
+            <h2 class="text-4xl font-black text-clash-dark pb-4 border-b-2 border-clash-dark" data-i18n="life_title">多元生活与灵感</h2>
+
+            <div class="grid md:grid-cols-2 gap-8 mt-8">
+                <!-- Video Editing -->
+                <div class="clash-card overflow-hidden hover:shadow-hard-hover transition-all group">
+                    <div class="bg-clash-secondary p-8 text-white relative h-48 flex flex-col justify-between">
+                        <i class="ph-duotone ph-film-strip text-9xl absolute -right-6 -bottom-6 opacity-20 transform rotate-12 group-hover:scale-110 transition-transform"></i>
+                        <div>
+                            <h3 class="text-3xl font-black flex items-center gap-2 relative z-10">
+                                <i class="ph-bold ph-video-camera"></i> <span data-i18n="life_video_title">视频创作</span>
+                            </h3>
+                            <p class="text-orange-100 font-bold mt-2 relative z-10" data-i18n="life_video_desc">用镜头捕捉光影，用剪辑重塑叙事。</p>
+                        </div>
+                    </div>
+                    <div class="p-8 bg-white">
+                        <div class="flex items-center justify-between border-2 border-slate-100 rounded-xl p-4 bg-slate-50">
+                            <div>
+                                <p class="text-xs font-black text-clash-secondary uppercase tracking-wider">Bilibili ID</p>
+                                <p class="text-3xl font-black text-clash-dark font-mono">271182174</p>
+                            </div>
+                            <a href="https://space.bilibili.com/271182174" target="_blank" class="flex items-center gap-2 bg-clash-dark hover:bg-clash-secondary text-white px-6 py-3 rounded-lg text-sm font-bold transition-colors">
+                                <span data-i18n="life_visit_btn">访问主页</span>
+                                <i class="ph-bold ph-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Diving -->
+                <div class="clash-card overflow-hidden hover:shadow-hard-hover transition-all group border-blue-600">
+                    <div class="bg-blue-600 p-8 text-white relative h-48 flex flex-col justify-between">
+                        <i class="ph-duotone ph-waves text-9xl absolute -right-6 -bottom-6 opacity-20 transform -rotate-6 group-hover:scale-110 transition-transform"></i>
+                        <div>
+                            <h3 class="text-3xl font-black flex items-center gap-2 relative z-10">
+                                <i class="ph-bold ph-mask-happy"></i> <span data-i18n="life_diving_title">深潜探索</span>
+                            </h3>
+                            <p class="text-blue-100 font-bold mt-2 relative z-10" data-i18n="life_diving_desc">在深蓝中寻找宁静与秩序。</p>
+                        </div>
+                    </div>
+                    <div class="relative h-64 bg-slate-100 group">
+                        <img src="./IMG_8876.jpg" 
+                             alt="Abby Diving" 
+                             class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                             onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'w-full h-full flex flex-col items-center justify-center text-slate-400 bg-slate-50\'><i class=\'ph-duotone ph-image-broken text-6xl mb-4\'></i><p class=\'font-bold\'>请放入 IMG_8876.jpg</p></div>'">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer id="contact" class="mt-20 pt-10 border-t-2 border-clash-dark pb-10 text-center">
+            <h3 class="text-3xl font-black text-clash-dark mb-8 uppercase tracking-tight" data-i18n="footer_connect">Let's Connect</h3>
+            <div class="flex justify-center gap-6 flex-wrap">
+                <a href="mailto:gtuantuan52@outlook.com" class="clash-card px-8 py-4 flex items-center gap-3 hover:bg-clash-primary hover:text-white hover:border-clash-primary transition-colors group">
+                    <i class="ph-bold ph-envelope text-2xl text-clash-primary group-hover:text-white"></i>
+                    <span class="font-bold text-lg">gtuantuan52@outlook.com</span>
+                </a>
+                <a href="tel:+8618252755800" class="clash-card px-8 py-4 flex items-center gap-3 hover:bg-clash-primary hover:text-white hover:border-clash-primary transition-colors group">
+                    <i class="ph-bold ph-phone text-2xl text-clash-primary group-hover:text-white"></i>
+                    <span class="font-bold text-lg">+86 182 5275 5800</span>
+                </a>
+            </div>
+            <p class="text-sm text-slate-400 mt-8 font-bold">&copy; 2025 Abby Gao. Designed for Impact.</p>
+        </footer>
+
+    </main>
+
+    <!-- App Logic -->
+    <script>
+        // --- DATA STORE ---
+        const translations = {
+            zh: {
+                role_title: "国际药品注册专家",
+                nav_overview: "概览", nav_projects: "全球项目", nav_exp: "职业轨迹", nav_skills: "能力矩阵", nav_life: "生活", nav_contact: "联系我",
+                status: "求职中",
+                hero_title_1: "连接全球法规", hero_title_2: "驱动医药出海",
+                hero_desc: "三年实战经验，精通 CTD/eCTD。我不仅是注册专员，更是您产品出海的战略向导。在复杂的 FDA/EMA/NMPA 法规丛林中，为您寻找最优路径。",
+                stat_1_label: "核心市场覆盖", stat_2_label: "文档合规率", stat_3_desc: "双语沟通专家",
+                core_comp_title: "核心竞争力",
+                comp_1_title: "注册策略", comp_1_desc: "制定最优路径，平衡时效成本。",
+                comp_2_title: "文书编制", comp_2_desc: "精通 CTD/eCTD 全模块编译。",
+                comp_3_title: "沟通协作", comp_3_desc: "雅思背景，高效协调跨国团队。",
+                comp_4_title: "合规风控", comp_4_desc: "全生命周期监管风险识别。",
+                proj_title: "全球注册足迹", proj_subtitle: "数据交互：点击下方图表，查看基于真实简历的详细项目成果。", proj_detail_title: "项目详情", proj_instruction: "点击左侧图表查看详情",
+                exp_title: "职业发展轨迹", exp_subtitle: "点击左侧岗位，右侧展开详细职责（100% 还原简历）。",
+                exp_yz_role: "国际注册专员", exp_yz_comp: "扬子江药业集团",
+                exp_lh_role: "进出口部 注册员", exp_lh_comp: "江苏联环药业",
+                exp_no_role: "雅思写作老师", exp_no_comp: "新东方培训中心",
+                skills_title: "教育背景与能力矩阵", edu_title: "教育背景", radar_title: "核心技能量化",
+                edu_yz_school: "扬州大学", edu_yz_major: "本科 | 药学", edu_yz_highlight: "持续深造计划",
+                edu_uq_school: "澳洲昆士兰大学", edu_uq_major: "硕士 | 国际商务", edu_uq_highlight: "海外留学背景",
+                edu_tf_school: "天津外国语大学", edu_tf_major: "本科 | 市场营销", edu_tf_highlight: "语言与商业思维",
+                life_title: "多元生活与灵感", life_video_title: "视频创作", life_video_desc: "用镜头捕捉光影，用剪辑重塑叙事。", life_visit_btn: "访问主页",
+                life_diving_title: "深潜探索", life_diving_desc: "在深蓝中寻找宁静与秩序。",
+                footer_connect: "Let's Connect"
+            },
+            en: {
+                role_title: "International RA Specialist",
+                nav_overview: "Dashboard", nav_projects: "Projects", nav_exp: "Experience", nav_skills: "Skills", nav_life: "Life", nav_contact: "Contact",
+                status: "Open to Opportunities",
+                hero_title_1: "Global Vision.", hero_title_2: "Strategic Compliance.",
+                hero_desc: "3 years of experience mastering CTD/eCTD. More than a specialist, I am your strategic guide navigating FDA/EMA/NMPA regulations to drive global success.",
+                stat_1_label: "Market Coverage", stat_2_label: "Compliance Rate", stat_3_desc: "Bilingual Expert",
+                core_comp_title: "Core Competencies",
+                comp_1_title: "Strategy", comp_1_desc: "Optimize paths for cost & speed.",
+                comp_2_title: "Compilation", comp_2_desc: "Mastery of CTD/eCTD modules.",
+                comp_3_title: "Comm.", comp_3_desc: "IELTS background, cross-cultural.",
+                comp_4_title: "Compliance", comp_4_desc: "Lifecycle risk management.",
+                proj_title: "Global Footprint", proj_subtitle: "Interactive: Click chart to view detailed achievements based on resume.", proj_detail_title: "Project Details", proj_instruction: "Click chart for details",
+                exp_title: "Career Trajectory", exp_subtitle: "Click role for full resume details.",
+                exp_yz_role: "Intl. RA Specialist", exp_yz_comp: "Yangzijiang Pharma",
+                exp_lh_role: "RA Officer", exp_lh_comp: "Lianhuan Pharma",
+                exp_no_role: "IELTS Teacher", exp_no_comp: "New Oriental",
+                skills_title: "Education & Skills", edu_title: "Education", radar_title: "Skill Quant",
+                edu_yz_school: "Yangzhou University", edu_yz_major: "Bachelor | Pharmacy", edu_yz_highlight: "Continuing Ed",
+                edu_uq_school: "Univ. of Queensland", edu_uq_major: "Master | Intl. Business", edu_uq_highlight: "Overseas Study",
+                edu_tf_school: "Tianjin Foreign Studies", edu_tf_major: "Bachelor | Marketing", edu_tf_highlight: "Language & Biz",
+                life_title: "Life & Inspiration", life_video_title: "Video Editing", life_video_desc: "Capturing light, reshaping narratives.", life_visit_btn: "Visit Page",
+                life_diving_title: "Diving", life_diving_desc: "Finding peace in the deep blue.",
+                footer_connect: "Let's Connect"
+            }
+        };
+
+        const appData = {
+            experiences: {
+                zh: {
+                    yangzijiang: {
+                        sections: [
+                            { category: "注册文件编制", icon: "file-text", items: ["按照CTD格式编译仿制药（注射剂、片剂、滴眼剂）注册资料。", "参与制订新国际化项目的注册模版，组织并编写各模块技术资料。", "识别注册资料缺陷或监管变更风险，确保逻辑清晰、数据完整与格式合规。", "协调研发、生产、质量部门，审核稳定性数据、COA、标准、工艺等关键内容。"] },
+                            { category: "注册策略制定", icon: "strategy", items: ["在经理指导下，根据产品特点制定注册策略和行动计划。", "跟踪高端国际化项目进度，进行风险评估与策略调整。", "寻找可自主提交的官方通路，节省代理费用。"] },
+                            { category: "法规情报与沟通", icon: "globe", items: ["监测 FDA, EMA, TGA, NMPA 政策更新，撰写法规解读报告。", "陪同翻译（现场/线上），协助完成审计。", "负责上市后维护（变更、再注册）及办理出口证书（CPP、海牙认证）。"] }
+                        ]
+                    },
+                    lianhuan: {
+                        sections: [
+                            { category: "核心职责", icon: "briefcase", items: ["编译API注册资料。", "参与审计，独立负责外国审计的会议翻译；编译CAPA回复。", "对接外国客户，建立良好沟通；参加行业展会。"] }
+                        ]
+                    },
+                    neworiental: {
+                        sections: [
+                            { category: "教学成就", icon: "chalkboard-teacher", items: ["授课班型多样；担任学霸班主力教师。", "写作达分率100%。", "获得2021年度最受欢迎老师称号。"] }
+                        ]
+                    }
+                },
+                en: {
+                    yangzijiang: {
+                        sections: [
+                            { category: "CTD Compilation", icon: "file-text", items: ["Compiled generic drug dossiers (injectables, tablets, eye drops) in CTD format.", "Developed templates; authored technical modules.", "Identified gaps and risks; ensured data integrity.", "Coordinated with R&D and QA to review critical data."] },
+                            { category: "Strategy", icon: "strategy", items: ["Formulated registration strategies based on product characteristics.", "Tracked international projects; conducted risk assessments.", "Identified direct submission pathways to save costs."] },
+                            { category: "Intelligence", icon: "globe", items: ["Monitored FDA, EMA, TGA, NMPA updates.", "Provided interpretation for audits.", "Managed post-market maintenance and export certificates."] }
+                        ]
+                    },
+                    lianhuan: {
+                        sections: [
+                            { category: "Core Duties", icon: "briefcase", items: ["Compiled API dossiers.", "Translated for audits; compiled CAPA responses.", "Liaised with foreign clients."] }
+                        ]
+                    },
+                    neworiental: {
+                        sections: [
+                            { category: "Achievements", icon: "chalkboard-teacher", items: ["Lead teacher for top students.", "100% Writing score achievement.", "Most Popular Teacher 2021."] }
+                        ]
+                    }
+                }
+            },
+            projects: {
+                zh: {
+                    labels: ["全球注册", "亚洲", "非洲", "欧亚", "美洲", "欧洲", "香港", "菲律宾", "乌干达", "马里", "俄罗斯", "欧亚联盟", "美国", "欧盟"],
+                    descriptions: [
+                        "点击外层区域查看详细成果。",
+                        "<b>区域概览:</b> 重点发力区域，涉及仿制药注册。",
+                        "<b>区域概览:</b> 新注册与再注册。",
+                        "<b>区域概览:</b> 策略优化。",
+                        "<b>区域概览:</b> 法规调研。",
+                        "<b>区域概览:</b> 入市要求分析。",
+                        "<b>核心成就:</b> 独立负责3份仿制药注册资料的编译与提交（香港卫生署）及后续的发补回复。",
+                        "<b>核心成就:</b> 成功提交固体制剂、注射剂的完整CTD资料。",
+                        "<b>核心成就:</b> 成功提交固体制剂、注射剂的完整CTD资料。",
+                        "<b>核心成就:</b> 4种产品（乳膏、胶囊、片剂、注射剂）的再注册。",
+                        "<b>策略:</b> 基于俄罗斯和欧亚联盟的费用与审评周期，动态调整计划，实现成本与时间双重节省。",
+                        "<b>法规:</b> 欧亚经济联盟入市要求文档编写。",
+                        "<b>法规:</b> 对美国FDA法规进行解读，编写入市要求文档。",
+                        "<b>法规:</b> 对欧盟EMA法规进行解读，编写入市要求文档。"
+                    ]
+                },
+                en: {
+                    labels: ["Global Scope", "Asia", "Africa", "Eurasia", "Americas", "Europe", "Hong Kong", "Philippines", "Uganda", "Mali", "Russia", "EEU", "USA", "EU"],
+                    descriptions: [
+                        "Click segments for details.", "Key Focus Area.", "New & Re-registration.", "Strategy.", "Research.", "Analysis.",
+                        "<b>Achievement:</b> Independently managed 3 generic submissions (HKDH) & deficiency responses.",
+                        "<b>Achievement:</b> Submitted full CTD dossiers for solid dosage & injectables.",
+                        "<b>Achievement:</b> Submitted full CTD dossiers.",
+                        "<b>Achievement:</b> Managed re-registration for 4 products (Cream, Capsule, Tablet, Injection).",
+                        "<b>Strategy:</b> Optimized timeline & cost based on fee structures and review cycles.",
+                        "<b>Regs:</b> Authored EEU market entry requirement docs.",
+                        "<b>Regs:</b> FDA regulation analysis & entry docs.",
+                        "<b>Regs:</b> EMA regulation analysis & entry docs."
+                    ]
+                }
+            }
+        };
+
+        const app = {
+            state: { lang: 'zh', selectedExp: 'yangzijiang' },
+            init: function() {
+                this.updateText();
+                this.renderRadar();
+                this.renderSunburst();
+                this.showExp('yangzijiang');
+                this.setupObserver();
+            },
+            toggleLang: function() {
+                this.state.lang = this.state.lang === 'zh' ? 'en' : 'zh';
+                document.getElementById('lang-label').innerText = this.state.lang === 'zh' ? 'EN' : '中';
+                this.updateText();
+                this.renderRadar();
+                this.renderSunburst();
+                this.showExp(this.state.selectedExp);
+            },
+            updateText: function() {
+                document.querySelectorAll('[data-i18n]').forEach(el => {
+                    const key = el.getAttribute('data-i18n');
+                    if(translations[this.state.lang][key]) el.innerHTML = translations[this.state.lang][key];
+                });
+            },
+            showExp: function(key) {
+                this.state.selectedExp = key;
+                document.querySelectorAll('.timeline-item').forEach(el => {
+                    el.classList.remove('active');
+                    el.classList.add('border-transparent');
+                });
+                const node = document.getElementById(`node-${key}`);
+                if(node) {
+                    node.classList.add('active');
+                    node.classList.remove('border-transparent');
+                }
+                const sections = appData.experiences[this.state.lang][key].sections;
+                let html = `<div class="space-y-6">`;
+                sections.forEach(sec => {
+                    html += `
+                        <div class="border-b-2 border-slate-100 pb-4">
+                            <h4 class="font-black text-clash-primary text-lg mb-3 flex items-center gap-2">
+                                <i class="ph-fill ph-${sec.icon}"></i> ${sec.category}
+                            </h4>
+                            <ul class="space-y-3">
+                                ${sec.items.map(item => `<li class="flex items-start gap-3 text-slate-700 font-medium"><i class="ph-bold ph-check text-clash-secondary mt-1 flex-shrink-0"></i>${item}</li>`).join('')}
+                            </ul>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+                document.getElementById('expContent').innerHTML = html;
+            },
+            setupObserver: function() {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            // Highlight Nav
+                            document.querySelectorAll('.nav-link').forEach(link => {
+                                link.classList.toggle('active', link.getAttribute('data-target') === entry.target.id);
+                            });
+                        }
+                    });
+                }, { threshold: 0.2 });
+
+                document.querySelectorAll('section').forEach(sec => observer.observe(sec));
+            },
+            renderSunburst: function() {
+                const pData = appData.projects[this.state.lang];
+                const data = [{
+                    type: "sunburst",
+                    labels: pData.labels,
+                    parents: ["", pData.labels[0], pData.labels[0], pData.labels[0], pData.labels[0], pData.labels[0], pData.labels[1], pData.labels[1], pData.labels[2], pData.labels[2], pData.labels[3], pData.labels[3], pData.labels[4], pData.labels[5]],
+                    values: [100, 30, 25, 20, 10, 15, 15, 15, 12, 13, 10, 10, 10, 15],
+                    leaf: {opacity: 0.9},
+                    marker: {line: {width: 2, color: '#ffffff'}, colors: ["#064e3b","#047857","#10b981","#34d399","#f97316","#fb923c","#a7f3d0","#a7f3d0","#fdba74","#fdba74","#8b5cf6","#c4b5fd","#93c5fd","#67e8f9"]},
+                    branchvalues: 'total',
+                    hoverinfo: 'label+value',
+                    outsidetextfont: {size: 14}
+                }];
+                Plotly.newPlot('projectSunburst', data, {margin: {l:0, r:0, b:0, t:0}, font: {family: "Space Grotesk"}}, {responsive: true, displayModeBar: false});
+                
+                document.getElementById('projectSunburst').on('plotly_click', function(data){
+                    const label = data.points[0].label;
+                    const idx = pData.labels.indexOf(label);
+                    if(idx !== -1) {
+                        document.getElementById('projectDetailPanel').innerHTML = `
+                            <div class="h-full flex flex-col animate-slide-in">
+                                <div class="bg-clash-primary text-white p-4 -mx-6 -mt-6 mb-6">
+                                    <h3 class="font-black text-xl">${label}</h3>
+                                </div>
+                                <div class="text-lg text-slate-700 font-medium leading-relaxed border-l-4 border-clash-secondary pl-4">
+                                    ${pData.descriptions[idx]}
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+            },
+            renderRadar: function() {
+                const labels = this.state.lang === 'zh' ? ['注册策略','文书编制','英语能力','合规风控','跨部门协作','项目管理'] : ['Strategy','Docs','English','Compliance','Collab','Project Mgmt'];
+                const ctx = document.getElementById('skillsRadar');
+                if(window.myRadar) window.myRadar.destroy();
+                window.myRadar = new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Level',
+                            data: [90, 95, 98, 88, 85, 82],
+                            backgroundColor: 'rgba(6, 78, 59, 0.2)',
+                            borderColor: '#064e3b',
+                            pointBackgroundColor: '#f97316',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        scales: { r: { beginAtZero: true, max: 100, ticks: { display: false }, pointLabels: { font: { size: 12, weight: 'bold' }, color: '#064e3b' } } },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+        };
+
+        window.onload = () => app.init();
+    </script>
+</body>
+</html>
